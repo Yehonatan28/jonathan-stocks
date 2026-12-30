@@ -18,6 +18,7 @@ import provenance
 import marketintel
 import scanner
 import fundamentals
+import mobile_api
 import ledger
 import performance
 import riskx
@@ -1278,6 +1279,26 @@ def company(ticker):
     if not out:
         return jsonify({'error': f'{t} has no SEC financial statements (funds, foreign issuers and '
                                  'Israeli-listed shares do not file 10-K reports).'}), 404
+    cache_set(key, out, 6 * 3600)
+    return jsonify(out)
+
+
+@app.route('/api/mobile/company/<ticker>')
+def mobile_company(ticker):
+    """The mobile app's ten numbers for the last two fiscal years (mobile_api.py)."""
+    t = ticker.strip().upper()
+    if not t or len(t) > 12 or not all(c.isalnum() or c in '.-' for c in t):
+        return jsonify({'error': 'Invalid symbol'}), 400
+    key = 'mco:' + t
+    hit = cache_get(key)
+    if hit:
+        return jsonify(hit)
+    try:
+        out = mobile_api.report(t)
+    except fundamentals.Unavailable as exc:
+        return jsonify({'ok': False, 'error': str(exc)}), 503
+    if not out:
+        return jsonify({'error': f'{t} has no SEC financial statements.'}), 404
     cache_set(key, out, 6 * 3600)
     return jsonify(out)
 

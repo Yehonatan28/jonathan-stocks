@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "בין המספרים",
+    "slug": "bein-hamisparim",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "beinhamisparim",
+    "userInterfaceStyle": "automatic",
+    "ios": { "supportsTablet": false },
+    "web": { "bundler": "metro", "output": "single" },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      ["expo-localization", { "supportsRTL": true, "forcesRTL": true, "supportedLocales": ["he"] }]
+    ]
+  }
+}

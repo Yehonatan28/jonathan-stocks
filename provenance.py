@@ -37,6 +37,7 @@ DATASETS = [
     ('/api/market/snapshot', 'snapshot', 'Cross-asset snapshot', 'Yahoo Finance', 'delayed'),
     ('/api/scan', 'scan', 'Stock scanner', 'Yahoo Finance quotes', 'delayed'),
     ('/api/company', 'company', 'Company financials', 'SEC EDGAR filings (10-K, 10-Q)', 'reported'),
+    ('/api/mobile/company', 'company', 'Company financials', 'SEC EDGAR filings (10-K, 10-Q)', 'reported'),
     ('/api/ledger', 'ledger', 'Portfolio valuation', 'Your transactions, valued at Yahoo Finance prices', 'delayed'),
     ('/api/performance', 'performance', 'Portfolio performance', 'Your transactions, Yahoo Finance daily closes', 'eod'),
     ('/api/risk/review', 'risk', 'Portfolio risk', 'Your holdings, Yahoo Finance daily bars', 'eod'),
