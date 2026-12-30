@@ -68,9 +68,42 @@ def test_missing_line_is_none_never_zero():
 def test_route(monkeypatch):
     import app as A
     monkeypatch.setattr(fundamentals, 'company_facts', lambda t: (1, company()) if t == 'HAND' else (None, None))
+    monkeypatch.setattr(fundamentals, '_get', lambda url, timeout=20: {'sic': '3571'})
     c = A.app.test_client()
     r = c.get('/api/mobile/company/hand')
     assert r.status_code == 200 and r.get_json()['current']['metrics']['fcf'] == 220
     assert r.headers['X-Data-Set'] == 'company' and r.headers['X-Data-Status'] == 'reported'
     assert c.get('/api/mobile/company/NOPE').status_code == 404
     assert c.get('/api/mobile/company/<bad>').status_code == 400
+
+
+def test_banks_get_no_misleading_numbers():
+    out = mobile_api.build('hand', 1, company(), sic='6021')
+    assert out['kind'] == 'bank'
+    m = out['current']['metrics']
+    assert m['gross_margin'] is None and m['net_cash'] is None and m['current_ratio'] is None
+    assert m['revenue'] == 1000 and m['roe'] == pytest.approx(0.26)
+
+
+def test_debt_is_unknown_when_long_term_debt_is_not_tagged():
+    m = mobile_api.build('hand', 1, company(tags=['LongTermDebt']))['current']['metrics']
+    assert m['net_cash'] is None
+
+
+def test_guide_context_has_filings_and_glossary_but_no_prices(monkeypatch):
+    import mobile_assistant as G
+    monkeypatch.setattr(mobile_api, 'report', lambda t: mobile_api.build(t, 1, company()))
+    ctx = G.context('מה זה מכפיל רווח, ומה ההכנסות של אפל?')
+    assert 'GLOSSARY:pe' in ctx and 'SEC:AAPL:FY2025' in ctx
+    assert not any(k.startswith('PRICE') for k in ctx)
+    assert G.tickers_in('How did MSFT do?') == ['MSFT']
+    body, status = G.answer('מה השעה עכשיו')
+    assert status == 200 and body['sources'] == []
+
+
+def test_guide_route(monkeypatch):
+    import app as A
+    import assistant
+    monkeypatch.setattr(assistant, 'answer', lambda q, ctx: {'answer': 'x', 'sources': list(ctx), 'unverified': []})
+    r = A.app.test_client().post('/api/mobile/assistant', json={'question': 'מה זה מכפיל רווח'})
+    assert r.status_code == 200 and 'GLOSSARY:pe' in r.get_json()['sources']

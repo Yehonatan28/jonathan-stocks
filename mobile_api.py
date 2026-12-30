@@ -13,9 +13,12 @@ EXTRA_FLOWS = {
 EXTRA_INSTANTS = {
     'current_assets': ['AssetsCurrent'],
     'current_liabilities': ['LiabilitiesCurrent'],
-    'st_securities': ['MarketableSecuritiesCurrent'],
-    'lt_securities': ['MarketableSecuritiesNoncurrent'],
+    'st_securities': ['MarketableSecuritiesCurrent', 'ShortTermInvestments',
+                      'AvailableForSaleSecuritiesDebtSecuritiesCurrent'],
+    'lt_securities': ['MarketableSecuritiesNoncurrent', 'AvailableForSaleSecuritiesDebtSecuritiesNoncurrent'],
 }
+# numbers that mislead for businesses whose raw material is money or property
+NOT_FOR_FINANCE = ['gross_margin', 'operating_margin', 'fcf', 'current_ratio', 'net_cash']
 RAW = ['revenue', 'cost_of_revenue', 'gross_profit', 'rnd', 'sga', 'operating_income', 'other_income',
        'income_tax', 'net_income', 'eps_diluted', 'shares_diluted', 'cfo', 'capex', 'current_assets',
        'current_liabilities', 'cash', 'st_securities', 'lt_securities', 'debt', 'equity']
@@ -41,7 +44,25 @@ def _rows(facts):
             r[k] = v.get((r['period_start'], r['period_end']))
         for k, v in insts.items():
             r[k] = v.get(r['period_end'])
+        # long-term debt under a tag we do not read must not count as no long-term debt
+        if all(r.get(k) is None for k in ('lt_debt', 'lt_debt_noncurrent', 'lt_debt_current')):
+            r['debt'] = None
     return rows
+
+
+def sector_kind(sic):
+    """'bank', 'insurance' or 'property' from the SEC industry code, else None."""
+    try:
+        code = int(sic)
+    except (TypeError, ValueError):
+        return None
+    if 6000 <= code < 6300:
+        return 'bank'
+    if 6300 <= code < 6500:
+        return 'insurance'
+    if 6500 <= code < 6600 or code == 6798:
+        return 'property'
+    return None
 
 
 def _metrics(r, prev):
@@ -75,7 +96,7 @@ def _filing(facts, cik, period_end):
             'url': f"https://www.sec.gov/Archives/edgar/data/{cik}/{x['accn'].replace('-', '')}/{x['accn']}-index.htm"}
 
 
-def build(ticker, cik, facts):
+def build(ticker, cik, facts, sic=None):
     """The answer for one company, or None when it has no annual statements."""
     rows = _rows(facts)
     if not rows:
@@ -86,9 +107,13 @@ def build(ticker, cik, facts):
         prior = next((p for p in reversed(before) if p['period_end'] < r['period_end']), None)
         years.append({'fiscal_year': r['fiscal_year'], 'period_end': r['period_end'],
                       'values': {k: r.get(k) for k in RAW}, 'metrics': _metrics(r, prior)})
+    kind = sector_kind(sic)
+    if kind:
+        for y in years:
+            y['metrics'].update({k: None for k in NOT_FOR_FINANCE})
     return {
         'ok': True, 'ticker': ticker.upper(), 'name': facts.get('entityName') or ticker.upper(), 'cik': cik,
-        'current': years[-1], 'prior': years[-2] if len(years) > 1 else None,
+        'current': years[-1], 'prior': years[-2] if len(years) > 1 else None, 'kind': kind,
         'filing': _filing(facts, cik, years[-1]['period_end']),
         'source': 'SEC EDGAR XBRL company facts (10-K filings)',
     }
@@ -96,4 +121,7 @@ def build(ticker, cik, facts):
 
 def report(ticker):
     cik, facts = F.company_facts(ticker)
-    return build(ticker, cik, facts) if facts else None
+    if not facts:
+        return None
+    sub = F._get(f'https://data.sec.gov/submissions/CIK{cik:010d}.json') or {}
+    return build(ticker, cik, facts, sub.get('sic'))

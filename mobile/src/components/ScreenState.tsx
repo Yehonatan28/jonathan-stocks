@@ -23,8 +23,8 @@ export function Message({ title, text, onRetry }: { title: string; text: string;
       <T size={24} weight="head" center accessibilityRole="header">{title}</T>
       <T center color={c.mut}>{text}</T>
       {onRetry && (
-        <Press onPress={onRetry} style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 24, borderRadius: 12, backgroundColor: c.act, marginTop: 6 }}>
-          <T weight="bold" color={c.onAct}>נסה שוב</T>
+        <Press onPress={onRetry} style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 24, borderRadius: 12, backgroundColor: c.btn, marginTop: 6 }}>
+          <T weight="bold" color={c.onBtn}>נסה שוב</T>
         </Press>
       )}
     </View>

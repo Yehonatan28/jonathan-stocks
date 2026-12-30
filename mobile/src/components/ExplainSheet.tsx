@@ -43,7 +43,7 @@ export function ExplainSheet(p: Props) {
     <Modal visible={visible} transparent animationType="slide" onRequestClose={back}>
       <View style={s.fill}>
         <Pressable style={s.veil} onPress={p.onClose} accessibilityLabel="סגור" />
-        <View style={[s.sheet, { backgroundColor: c.bg }]} accessibilityViewIsModal>
+        <View style={[s.sheet, { backgroundColor: c.card }]} accessibilityViewIsModal>
           <View style={s.top}>
             {term ? (
               p.open ? (
@@ -55,8 +55,8 @@ export function ExplainSheet(p: Props) {
               <View style={[s.seg, { backgroundColor: c.soft }]}>
                 {[false, true].map((d) => (
                   <Press key={String(d)} onPress={() => p.onDeep(d)} accessibilityState={{ selected: p.deep === d }}
-                    style={[s.segBtn, p.deep === d && { backgroundColor: c.ink }]}>
-                    <T weight="semi" color={p.deep === d ? c.bg : c.ink}>{d ? 'לעומק' : 'בפשטות'}</T>
+                    style={[s.segBtn, p.deep === d && { backgroundColor: c.btn }]}>
+                    <T weight="semi" color={p.deep === d ? c.onBtn : c.ink}>{d ? 'לעומק' : 'בפשטות'}</T>
                   </Press>
                 ))}
               </View>
@@ -77,7 +77,13 @@ export function ExplainSheet(p: Props) {
               <>
                 <T size={28} weight="head" accessibilityRole="header">{item.text.he}</T>
                 <T size={15} color={c.mut}>{ltr(item.text.en)}</T>
-                {item.id !== 'pe' && (
+                {item.why ? (
+                  <View style={[s.deep, { backgroundColor: c.mint }]}>
+                    <T size={18} weight="head" style={{ marginBottom: 4 }}>למה אין כאן מספר</T>
+                    <T>{item.why}</T>
+                  </View>
+                ) : null}
+                {item.id !== 'pe' && !item.why && (
                   <>
                     <T size={38} weight="head" color={c.act} style={{ marginTop: 6 }}>{item.value}</T>
                     <T size={15} color={c.mut}>{item.change}</T>
@@ -87,8 +93,8 @@ export function ExplainSheet(p: Props) {
                 <H>מה זה</H>
                 <Rich onTerm={onTerm}>{item.text.s}</Rich>
 
-                <H>איך מחשבים</H>
-                {item.id === 'pe' ? (
+                {!item.why && <H>איך מחשבים</H>}
+                {item.why ? null : item.id === 'pe' ? (
                   <PriceControl eps={p.eps} price={p.price} onChange={p.onPrice} />
                 ) : (
                   <View style={[s.calc, { backgroundColor: c.soft }]}>
@@ -121,12 +127,12 @@ export function ExplainSheet(p: Props) {
                 ) : null}
 
                 {p.deep && (
-                  <View style={[s.deep, { backgroundColor: c.coin }]}>
-                    <T size={18} weight="head" color={c.on} style={{ marginBottom: 4 }}>לעומק</T>
+                  <View style={[s.deep, { backgroundColor: c.mint }]}>
+                    <T size={18} weight="head" style={{ marginBottom: 4 }}>לעומק</T>
                     {item.text.d ? (
-                      <Rich onTerm={onTerm} color={c.on} linkColor={c.onCoinLink}>{item.text.d}</Rich>
+                      <Rich onTerm={onTerm}>{item.text.d}</Rich>
                     ) : (
-                      <T color={c.on}>אין עדיין הסבר מעמיק למספר הזה.</T>
+                      <T>אין עדיין הסבר מעמיק למספר הזה.</T>
                     )}
                   </View>
                 )}
@@ -172,8 +178,8 @@ function Pager({ items, id, onMetric }: { items: Item[]; id: MetricId; onMetric:
   const i = items.findIndex((x) => x.id === id);
   const button = (to: Item | undefined, label: string, primary: boolean) =>
     to ? (
-      <Press onPress={() => onMetric(to.id)} style={[s.btn, { borderColor: primary ? c.act : c.ink, backgroundColor: primary ? c.act : 'transparent' }]}>
-        <T weight="bold" center color={primary ? c.onAct : c.ink} style={{ lineHeight: 21 }}>{label}: {to.text.he}</T>
+      <Press onPress={() => onMetric(to.id)} style={[s.btn, { borderColor: primary ? c.btn : c.line, backgroundColor: primary ? c.btn : 'transparent' }]}>
+        <T weight="bold" center color={primary ? c.onBtn : c.ink} style={{ lineHeight: 21 }}>{label}: {to.text.he}</T>
       </Press>
     ) : <View style={{ flex: 1 }} />;
   return (
@@ -187,7 +193,7 @@ function Pager({ items, id, onMetric }: { items: Item[]; id: MetricId; onMetric:
 const s = StyleSheet.create({
   fill: { flex: 1, justifyContent: 'flex-end' },
   veil: { ...StyleSheet.absoluteFill, backgroundColor: '#0008' },
-  sheet: { maxHeight: '88%', borderTopStartRadius: 18, borderTopEndRadius: 18, width: '100%', maxWidth: 640, alignSelf: 'center' },
+  sheet: { maxHeight: '88%', borderTopStartRadius: 24, borderTopEndRadius: 24, width: '100%', maxWidth: 640, alignSelf: 'center' },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingHorizontal: 18, paddingTop: 12, paddingBottom: 8 },
   seg: { flexDirection: 'row', borderRadius: 26, padding: 3 },
   segBtn: { minHeight: 44, paddingHorizontal: 18, borderRadius: 22, justifyContent: 'center' },

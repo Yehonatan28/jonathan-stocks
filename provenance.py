@@ -46,6 +46,7 @@ DATASETS = [
     ('/api/calendar', 'calendar', 'Calendar', 'Nasdaq calendars', 'scheduled'),
     ('/api/alerts/evaluate', 'alerts', 'Alerts', 'Yahoo Finance daily bars, Nasdaq earnings calendar', 'delayed'),
     ('/api/digest', 'digest', 'Your names today', 'Yahoo Finance daily bars, Nasdaq earnings calendar', 'delayed'),
+    ('/api/mobile/assistant', 'assistant', 'Research assistant', 'Platform data, written by Google Gemini', 'derived'),
     ('/api/assistant', 'assistant', 'Research assistant', 'Platform data, written by Google Gemini', 'derived'),
     ('/api/news', 'news', 'News', 'Publisher RSS feeds', 'published'),
     ('/api/search', 'search', 'Symbol search', 'Index lists, SEC names, Yahoo Finance', 'reference'),

@@ -1,0 +1,123 @@
+import { LinearGradient } from 'expo-linear-gradient';
+import type { ReactNode } from 'react';
+import { ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
+
+import { fonts, GLOW, HERO, radius, useColors } from '../theme';
+import { Press } from './Press';
+import { T } from './T';
+
+/** Room the floating tab bar takes at the bottom of every screen. */
+export const TAB_SPACE = 100;
+
+export function Screen({ hero, children }: { hero?: ReactNode; children: ReactNode }) {
+  const c = useColors();
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: TAB_SPACE + insets.bottom }}>
+        {hero}
+        <View style={[s.wrap, { gap: 22, paddingTop: hero ? 22 : insets.top + 16 }]}>{children}</View>
+      </ScrollView>
+    </View>
+  );
+}
+
+/** The green header: white text on it, a lime glow rising from the bottom corner. */
+export function Hero({ children }: { children: ReactNode }) {
+  const insets = useSafeAreaInsets();
+  return (
+    <LinearGradient colors={HERO} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }} style={s.hero}>
+      <LinearGradient colors={['#c4e86b00', `${GLOW}55`]} start={{ x: 0.3, y: 0.3 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      <View style={[s.wrap, { paddingTop: insets.top + 18, paddingBottom: 24, gap: 14 }]}>{children}</View>
+    </LinearGradient>
+  );
+}
+
+export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const c = useColors();
+  return <View style={[s.card, { backgroundColor: c.card }, style]}>{children}</View>;
+}
+
+/** A small English label with a square, and the Hebrew heading under it. */
+export function Section({ eyebrow, title, children }: { eyebrow: string; title: string; children: ReactNode }) {
+  const c = useColors();
+  return (
+    <View style={{ gap: 12 }}>
+      <View>
+        <View style={s.eyebrow}>
+          <View style={{ width: 7, height: 7, backgroundColor: c.act }} />
+          <T size={11.5} weight="semi" color={c.mut} style={{ letterSpacing: 1.5 }}>{eyebrow.toUpperCase()}</T>
+        </View>
+        <T size={23} weight="head" accessibilityRole="header">{title}</T>
+      </View>
+      {children}
+    </View>
+  );
+}
+
+export function Button({ label, onPress, ghost, disabled }: { label: string; onPress: () => void; ghost?: boolean; disabled?: boolean }) {
+  const c = useColors();
+  return (
+    <Press onPress={onPress} disabled={disabled}
+      style={[s.button, { backgroundColor: ghost ? c.soft : c.btn }, disabled && { opacity: 0.4 }]}>
+      <T weight="semi" color={ghost ? c.ink : c.onBtn} center>{label}</T>
+    </Press>
+  );
+}
+
+export function Chip({ label, on, onPress }: { label: string; on?: boolean; onPress: () => void }) {
+  const c = useColors();
+  return (
+    <Press onPress={onPress} accessibilityState={{ selected: !!on }}
+      style={[s.chip, { backgroundColor: on ? c.btn : c.card, borderColor: c.line }]}>
+      <T size={14.5} weight="semi" color={on ? c.onBtn : c.ink}>{label}</T>
+    </Press>
+  );
+}
+
+export function Tag({ label }: { label: string }) {
+  const c = useColors();
+  return (
+    <View style={{ backgroundColor: c.soft, borderRadius: 6, paddingHorizontal: 8, alignSelf: 'flex-start' }}>
+      <T size={12} weight="semi" color={c.mut}>{label}</T>
+    </View>
+  );
+}
+
+export function Icon({ d, color, size = 22 }: { d: string; color: string; size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <Path d={d} />
+    </Svg>
+  );
+}
+
+export const ICONS = {
+  home: 'M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z',
+  company: 'M4 20V10M10 20V4M16 20v-8M22 20H2',
+  ai: 'M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z',
+  learn: 'M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM8 8h8M8 12h5',
+  mine: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+  search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l5 5',
+  compare: 'M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7',
+  calc: 'M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01',
+  star: 'M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.7-5.3 2.7 1-5.8-4.2-4.1 5.9-.9z',
+  send: 'M20 4 3 11l7 3 3 7zM10 14l5-5',
+  back: 'M9 6l6 6-6 6',
+};
+
+export const inputStyle = (c: ReturnType<typeof useColors>) => ({
+  minHeight: 50, borderRadius: radius.s, borderWidth: 1, borderColor: c.line, backgroundColor: c.card,
+  color: c.ink, paddingHorizontal: 14, fontSize: 16, fontFamily: fonts.regular[0], textAlign: 'right' as const,
+});
+
+const s = StyleSheet.create({
+  wrap: { width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: 16 },
+  hero: { borderBottomStartRadius: radius.l, borderBottomEndRadius: radius.l, overflow: 'hidden' },
+  card: { borderRadius: radius.m, padding: 16, shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 1 },
+  eyebrow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  button: { minHeight: 48, borderRadius: radius.s, paddingHorizontal: 18, justifyContent: 'center' },
+  chip: { minHeight: 44, borderRadius: 22, paddingHorizontal: 16, justifyContent: 'center', borderWidth: 1 },
+});

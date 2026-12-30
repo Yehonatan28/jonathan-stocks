@@ -24,6 +24,8 @@
           "scanner.py",
           "fundamentals.py",
           "mobile_api.py",
+          "mobile_assistant.py",
+          "mobile/content/**",
           "ledger.py",
           "performance.py",
           "riskx.py",

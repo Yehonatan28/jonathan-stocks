@@ -13,12 +13,15 @@
     "preset": "jest-expo"
   },
   "dependencies": {
-    "@expo-google-fonts/assistant": "^0.4.1",
-    "@expo-google-fonts/rubik": "^0.4.2",
+    "@expo-google-fonts/heebo": "^0.4.2",
+    "@expo-google-fonts/stack-sans-headline": "^0.4.0",
+    "@expo-google-fonts/stack-sans-text": "^0.4.0",
+    "@react-native-async-storage/async-storage": "^2.2.0",
     "@react-native-community/slider": "^5.2.1",
     "expo": "~58.1.5",
     "expo-constants": "~58.0.16",
     "expo-font": "~58.0.12",
+    "expo-linear-gradient": "~58.0.4",
     "expo-linking": "~58.0.18",
     "expo-localization": "~58.0.5",
     "expo-router": "~58.1.2",

@@ -23,22 +23,22 @@ function Hatch({ color }: { color: string }) {
 export function FlowChart({ rows, onPick }: { rows: FlowRow[]; onPick: (id: MetricId) => void }) {
   const c = useColors();
   return (
-    <View style={{ marginTop: 14, gap: 2 }}>
+    <View style={{ marginTop: 8, gap: 2 }}>
       {rows.map((r) => {
         const figure = ltr((r.kind === 'cut' ? '−' : '') + group(r.share, r.kind === 'in' ? 0 : 1));
         return (
           <Press key={r.label} onPress={() => onPick(r.metric)} style={s.row} accessibilityLabel={`${r.label}: ${figure} מתוך 100`}>
-            <T size={15.5} weight="semi" color={c.on} style={s.label}>{r.label}</T>
-            <View style={s.axis} />
+            <T size={13.5} weight="semi" style={s.label}>{r.label}</T>
+            <View style={[s.axis, { backgroundColor: c.line }]} />
             <View style={s.track}>
               {/* an empty box pushes the bar to where the previous one ended */}
               <View style={{ width: `${r.offset}%` }} />
-              <View style={[s.bar, { width: `${r.share}%` }, r.kind !== 'cut' && { backgroundColor: r.kind === 'left' ? '#1f3fe0' : c.on }]}>
-                {r.kind === 'cut' && <Hatch color={c.on} />}
+              <View style={[s.bar, { width: `${r.share}%` }, r.kind !== 'cut' && { backgroundColor: r.kind === 'left' ? c.act : c.sage }]}>
+                {r.kind === 'cut' && <Hatch color={c.mid} />}
               </View>
             </View>
             <View style={s.figure}>
-              <T size={17} weight="head" color={c.on}>{figure}</T>
+              <T size={15} weight="head">{figure}</T>
             </View>
           </Press>
         );
@@ -50,7 +50,7 @@ export function FlowChart({ rows, onPick }: { rows: FlowRow[]; onPick: (id: Metr
 const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: 10 },
   label: { width: '30%', paddingVertical: 4 },
-  axis: { width: 2, height: 26, backgroundColor: '#1b1a1755' },
+  axis: { width: 1, height: 26 },
   track: { flex: 1, height: 26, flexDirection: 'row' },
   bar: { height: '100%', minWidth: 4, borderRadius: 3, overflow: 'hidden' },
   figure: { minWidth: 50, alignItems: 'flex-end' },

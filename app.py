@@ -19,6 +19,7 @@ import marketintel
 import scanner
 import fundamentals
 import mobile_api
+import mobile_assistant
 import ledger
 import performance
 import riskx
@@ -1301,6 +1302,21 @@ def mobile_company(ticker):
         return jsonify({'error': f'{t} has no SEC financial statements.'}), 404
     cache_set(key, out, 6 * 3600)
     return jsonify(out)
+
+
+@app.route('/api/mobile/assistant', methods=['POST'])
+def mobile_assistant_view():
+    d = request.get_json(silent=True) or {}
+    question = str(d.get('question') or '').strip()
+    if not 3 <= len(question) <= 500:
+        return jsonify({'error': 'אפשר לשאול שאלה של עד 500 תווים.'}), 400
+    ip, now = 'm:' + _client_ip(), time.time()
+    hits = [t for t in _ASK_HITS.get(ip, []) if t > now - ASK_WINDOW]
+    if len(hits) >= ASK_LIMIT:
+        return jsonify({'error': 'עשר שאלות בעשר דקות. נסה שוב בעוד כמה דקות.'}), 429
+    _ASK_HITS[ip] = hits + [now]
+    body, status = mobile_assistant.answer(question)
+    return jsonify(body), status
 
 
 @app.route('/api/scan')

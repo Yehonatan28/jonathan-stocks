@@ -14,6 +14,8 @@ export type Year = { fiscal_year: number; period_end: string; values: Values; me
 export type Company = {
   ticker: string;
   name: string;
+  /** set for businesses where some of the ten numbers would mislead */
+  kind?: 'bank' | 'insurance' | 'property' | null;
   current: Year;
   prior: Year | null;
   filing: { form: string; filed: string; url: string } | null;

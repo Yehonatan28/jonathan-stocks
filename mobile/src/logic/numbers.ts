@@ -1,4 +1,5 @@
 import content from '../../content/concepts.he.json';
+import { directoryEntry } from '../data/directory';
 import type { Company, Metrics } from '../data/types';
 import { billions, billionsShort, growth, num, percent, points, usd, ltr, NO_DATA } from './format';
 
@@ -10,6 +11,8 @@ export type Text = { he: string; en: string; s: string; group?: number; x?: stri
 export type CalcRow = { label: string; value: string };
 export type Item = {
   id: MetricId;
+  /** why this number is not shown for this company */
+  why?: string;
   group: number;
   text: Text;
   value: string;
@@ -32,7 +35,7 @@ export function companyContent(c: Company): CompanyContent | undefined {
   return own && own.periodEnd === c.current.period_end ? own : undefined;
 }
 
-export const displayName = (c: Company) => companyContent(c)?.displayName ?? c.name;
+export const displayName = (c: Company) => companyContent(c)?.displayName ?? directoryEntry(c.ticker)?.name ?? c.name;
 
 export function buildItems(c: Company): Item[] {
   const a = c.current.values;
@@ -102,13 +105,36 @@ export function buildItems(c: Company): Item[] {
   };
 
   const concepts = content.concepts as unknown as Record<MetricId, Text>;
-  return ORDER.map((id) => ({
-    id,
-    group: concepts[id].group!,
-    text: { ...concepts[id], ...(own?.notes[id] ?? {}) },
-    ...spec[id],
-  }));
+  return ORDER.map((id) => {
+    const base = {
+      id,
+      group: concepts[id].group!,
+      text: { ...concepts[id], ...(own?.notes[id] ?? {}) },
+      ...spec[id],
+    };
+    const why = c.kind ? NOT_SUITED[c.kind][id] : undefined;
+    return why ? { ...base, value: 'לא מתאים', change: 'לעסק מהסוג הזה', calc: [], years: [], why } : base;
+  });
 }
+
+const MONEY = {
+  gross: 'אצל בנק או מבטח אין "עלות ייצור": חומר הגלם הוא כסף. רווחיות גולמית כאן הייתה מטעה.',
+  operating: 'הדוח של עסק פיננסי בנוי אחרת, ואין בו שורת רווח תפעולי שאפשר להשוות לחברות אחרות.',
+  fcf: 'אצל בנק או מבטח, תנועות המזומן הן העסק עצמו (פיקדונות, הלוואות, פוליסות), ולכן "תזרים חופשי" לא מתאר את מה שנשאר.',
+  current: 'בנקים ומבטחים לא מפרידים בדוח בין נכסים שוטפים לאחרים. בוחנים אותם לפי הלימות הון.',
+  netcash: 'חוב הוא חלק מהעסק השוטף של בנק או מבטח, ולכן "מזומן פחות חוב" לא אומר כאן כלום.',
+};
+const NOT_SUITED: Record<'bank' | 'insurance' | 'property', Partial<Record<MetricId, string>>> = {
+  bank: MONEY,
+  insurance: MONEY,
+  property: {
+    gross: 'בחברת נדל"ן מניב מודדים את ההכנסה מהנכסים אחרי הוצאות אחזקה, ולא רווח גולמי.',
+    operating: 'שינויים בשווי הנכסים ופחת מעוותים את הרווח התפעולי של חברת נדל"ן.',
+    fcf: 'חברת נדל"ן קונה ומוכרת נכסים כל הזמן, ולכן תזרים חופשי רגיל לא מתאר אותה. מקובל לבחון FFO.',
+    current: 'היחס השוטף לא מתאר את הנזילות של חברת נדל"ן, שממחזרת חוב ארוך.',
+    netcash: 'חוב גדול הוא חלק רגיל מנדל"ן מניב. בוחנים מינוף ביחס לשווי הנכסים.',
+  },
+};
 
 export type FlowRow = { label: string; share: number; offset: number; kind: 'in' | 'cut' | 'left'; metric: MetricId };
 
@@ -116,15 +142,31 @@ export type FlowRow = { label: string; share: number; offset: number; kind: 'in'
 export function buildFlow(c: Company): FlowRow[] | null {
   const a = c.current.values;
   const { revenue, cost_of_revenue, rnd, sga, income_tax, other_income, net_income } = a;
-  if (!revenue || revenue <= 0) return null;
-  if (cost_of_revenue == null || rnd == null || sga == null || income_tax == null || other_income == null || net_income == null) return null;
-  const parts: [string, number, FlowRow['kind'], MetricId][] = [
-    ['ייצור ואספקה', cost_of_revenue, 'cut', 'gross'],
-    ['מחקר ופיתוח', rnd, 'cut', 'operating'],
-    ['מכירה והנהלה', sga, 'cut', 'operating'],
-    ['מס, בניכוי הכנסות אחרות', income_tax - other_income, 'cut', 'net'],
-    ['נשארו כרווח', net_income, 'left', 'net'],
-  ];
+  if (c.kind || !revenue || revenue <= 0) return null;
+  if (income_tax == null || other_income == null || net_income == null) {
+    if (a.operating_income == null || net_income == null) return null;
+  }
+  let parts: [string, number, FlowRow['kind'], MetricId][];
+  if (cost_of_revenue != null && rnd != null && sga != null && income_tax != null && other_income != null && net_income != null) {
+    parts = [
+      ['ייצור ואספקה', cost_of_revenue, 'cut', 'gross'],
+      ['מחקר ופיתוח', rnd, 'cut', 'operating'],
+      ['מכירה והנהלה', sga, 'cut', 'operating'],
+      ['מס, בניכוי הכנסות אחרות', income_tax - other_income, 'cut', 'net'],
+      ['נשארו כרווח', net_income, 'left', 'net'],
+    ];
+  } else {
+    // fewer lines in the filing: the same hundred dollars in coarser slices
+    const { operating_income: op, gross_profit: gp } = a;
+    if (op == null || net_income == null) return null;
+    parts = [
+      ...(gp != null
+        ? ([['עלות המכר', revenue - gp, 'cut', 'gross'], ['הוצאות תפעול', gp - op, 'cut', 'operating']] as typeof parts)
+        : ([['עלויות והוצאות', revenue - op, 'cut', 'operating']] as typeof parts)),
+      ['מס, ריבית ושאר', op - net_income, 'cut', 'net'],
+      ['נשארו כרווח', net_income, 'left', 'net'],
+    ];
+  }
   if (parts.some(([, v]) => v < 0)) return null;
   // the parts must add up to what came in; otherwise the filing has a line this chart does not show
   if (Math.abs(parts.reduce((s, p) => s + p[1], 0) - revenue) > revenue * 0.005) return null;

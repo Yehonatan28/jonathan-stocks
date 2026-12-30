@@ -1,6 +1,8 @@
 # בין המספרים (אפליקציה)
 
-Expo SDK 58, TypeScript, Expo Router. כרגע: ארבעה כפתורים ומסך "חברה" מלא ל-AAPL.
+Expo SDK 58, TypeScript, Expo Router.
+
+מסכים: **היום** (שוק, נתוני דמה) · **חברה** (20 חברות, עשרת המספרים, השוואה) · **AI** · **ללמוד** (שיעור ומילון) · **שלי** (רשימה ומחשבון).
 
 ## הרצה בטלפון
 צריך במחשב: Node 22.13 ומעלה, ו-Git. בטלפון: Expo Go. שניהם על אותה רשת Wi-Fi.
@@ -21,10 +23,27 @@ npx expo start
 אחר כך סורקים את הקוד שמופיע (באייפון עם המצלמה, באנדרואיד מתוך Expo Go).
 באייפון צריך חשבון Expo, ולהתחבר גם במחשב (`npx expo login`) וגם באפליקציה.
 אם המסך מוצג משמאל לימין, סוגרים את Expo Go לגמרי ופותחים שוב.
+אם כבר יש אצלך את התיקייה, במקום ההורדה מריצים בתוכה `git pull` ואז `npm install`.
+
+## להדליק את ה-AI
+בלי שרת, מסך ה-AI עונה מהמילון ומהדוחות בלבד, ומסומן כך. כדי לחבר את Gemini על המחשב שלך:
+
+1. מתיקיית המאגר הראשית: `pip install -r requirements.txt`
+2. מגדירים משתני סביבה `GEMINI_API_KEY` (המפתח שלך) ו-`SEC_CONTACT` (האימייל שלך, דרישה של SEC). לא כותבים אותם באף קובץ.
+3. מריצים את השרת כך שהטלפון יגיע אליו: `flask --app app run --host 0.0.0.0 --port 5000`
+4. בחלון שני, בתוך `mobile/`, כשבמקום הכתובת שמים את ה-IP של המחשב ברשת:
+
+```bash
+EXPO_PUBLIC_API_URL=http://192.168.1.20:5000 npx expo start
+```
+
+ב-Windows PowerShell קודם `$env:EXPO_PUBLIC_API_URL="http://192.168.1.20:5000"` ואז `npx expo start`.
 
 ## איפה עורכים
-- ההסברים: `content/concepts.he.json`
-- הנתונים השמורים: `src/data/AAPL.json`, נוצר ב-`python mobile/scripts/snapshot.py AAPL` (מתיקיית המאגר הראשית)
+- ההסברים והמילון: `content/concepts.he.json`
+- עיצוב (צבעים ופונטים): `src/theme.ts`
+- חברות: `src/data/companies/`, `src/data/saved.ts`, `src/data/directory.ts`
+- נתוני מסך "היום": `src/data/market.ts`
 
 ## בדיקות
 ```bash

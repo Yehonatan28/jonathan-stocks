@@ -1,11 +1,11 @@
 import content from '../content/concepts.he.json';
-import aapl from '../src/data/AAPL.json';
+import aapl from '../src/data/companies/AAPL.json';
 import type { Company } from '../src/data/types';
 import { group, growth, hebrewDate, peRatio, points, billions, percent, NO_DATA } from '../src/logic/format';
 import { buildFlow, buildItems, companyContent, isStale, ORDER } from '../src/logic/numbers';
 import { parse } from '../src/logic/richtext';
 
-const company = aapl as Company;
+const company = aapl as unknown as Company;
 const bare = (s: string) => s.replace(/[\u2066\u2069]/g, '');
 const clone = (): Company => JSON.parse(JSON.stringify(company));
 const value = (c: Company, id: string) => bare(buildItems(c).find((i) => i.id === id)!.value);
@@ -48,6 +48,7 @@ test('out of every 100 dollars', () => {
 test('a missing figure reads "no data", never zero, and draws no chart', () => {
   const c = clone();
   c.current.values.cost_of_revenue = null;
+  c.current.values.operating_income = null;
   c.current.metrics.net_cash = null;
   c.prior = null;
   expect(buildFlow(c)).toBeNull();
