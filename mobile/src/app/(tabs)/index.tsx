@@ -17,8 +17,8 @@ import { useColors } from '../../theme';
 const ACTIONS = [
   { label: 'חברה', icon: ICONS.company, go: () => router.navigate('/company') },
   { label: 'השוואה', icon: ICONS.compare, go: () => router.navigate('/compare') },
-  { label: 'מחשבון', icon: ICONS.calc, go: () => router.navigate('/mine') },
-  { label: 'שאל AI', icon: ICONS.ai, go: () => router.navigate('/ai') },
+  { label: 'תיק דמה', icon: ICONS.wallet, go: () => router.navigate('/mine?view=paper') },
+  { label: 'כלים', icon: ICONS.tools, go: () => router.navigate('/tools') },
 ];
 
 export default function Today() {

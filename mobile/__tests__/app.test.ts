@@ -6,6 +6,8 @@ import { LESSON_PRICES, rsi, sma } from '../src/logic/indicators';
 import { buildFlow, buildItems } from '../src/logic/numbers';
 import { parse } from '../src/logic/richtext';
 import { positionSize } from '../src/logic/position';
+import { compound } from '../src/logic/compound';
+import { PAPER, totals, trade, type Portfolio } from '../src/logic/portfolio';
 
 const bare = (s: string) => s.replace(/[\u2066\u2069]/g, '');
 
@@ -69,4 +71,26 @@ test('search finds by Hebrew, English and ticker', () => {
   expect(searchDirectory('coca')[0].ticker).toBe('KO');
   expect(searchDirectory('zzzz')).toEqual([]);
   expect(parse('a [[x|b]]')).toHaveLength(2);
+});
+
+test('portfolio: average cost, selling and the practice cash, by hand', () => {
+  let p = trade(PAPER, { side: 'buy', ticker: 'aapl', qty: 10, price: 100 }) as Portfolio;
+  p = trade(p, { side: 'buy', ticker: 'AAPL', qty: 10, price: 200 }) as Portfolio;
+  expect(p.holdings).toEqual([{ ticker: 'AAPL', qty: 20, avg: 150, price: 200 }]);
+  expect(p.cash).toBe(7000);
+  p = trade(p, { side: 'sell', ticker: 'AAPL', qty: 5, price: 180 }) as Portfolio;
+  expect(p).toMatchObject({ cash: 7900, realized: 150 });
+  expect(totals(p)).toMatchObject({ value: 2700, cost: 2250, open: 450, total: 10600 });
+  expect(typeof trade(p, { side: 'sell', ticker: 'AAPL', qty: 99, price: 1 })).toBe('string');
+  expect(typeof trade(p, { side: 'buy', ticker: 'MSFT', qty: 1000, price: 100 })).toBe('string');
+  expect(typeof trade(p, { side: 'buy', ticker: '12', qty: 1, price: 1 })).toBe('string');
+});
+
+test('compound interest', () => {
+  expect(compound(1000, 100, 0, 2)!.value).toBeCloseTo(3400, 6);
+  // 1000 at 12% a year, monthly: 1000 * 1.01^12
+  expect(compound(1000, 0, 12, 1)!.value).toBeCloseTo(1126.825, 3);
+  expect(compound(0, 100, 12, 1)!.value).toBeCloseTo(1268.25, 2);
+  expect(compound(1000, 0, 5, 0)).toBeNull();
+  expect(compound(NaN, 0, 5, 3)).toBeNull();
 });

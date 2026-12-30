@@ -1,6 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
+import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { ScrollView, StyleSheet, TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
@@ -106,7 +107,44 @@ export const ICONS = {
   star: 'M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.7-5.3 2.7 1-5.8-4.2-4.1 5.9-.9z',
   send: 'M20 4 3 11l7 3 3 7zM10 14l5-5',
   back: 'M9 6l6 6-6 6',
+  tools: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  wallet: 'M4 7a2 2 0 0 1 2-2h12v4M4 7v11a1 1 0 0 0 1 1h15V9H6a2 2 0 0 1-2-2zM16 14h.01',
+  grow: 'M3 20h18M4 17c6 0 11-4 15-12M19 5h-5M19 5v5',
+  filter: 'M4 6h16M7 12h10M10 18h4',
 };
+
+/** The title of a screen opened from another one, with a way back. */
+export function BackHeader({ to, label }: { to: '/tools' | '/'; label: string }) {
+  const c = useColors();
+  return (
+    <Press onPress={() => router.navigate(to)} testID="back" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, alignSelf: 'flex-start' }}>
+      <Icon d={ICONS.back} color={c.act} />
+      <T weight="semi" color={c.act}>{label}</T>
+    </Press>
+  );
+}
+
+export function NumberField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  const c = useColors();
+  return (
+    <View style={{ flexBasis: '47%', flexGrow: 1, gap: 4 }}>
+      <T size={13} weight="semi">{label}</T>
+      <TextInput value={value} onChangeText={onChange} keyboardType="decimal-pad" accessibilityLabel={label}
+        style={[inputStyle(c), { textAlign: 'left' }]} />
+    </View>
+  );
+}
+
+export const toNumber = (s: string) => (s.trim() ? Number(s.replace(/,/g, '')) : NaN);
+
+export function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
+      <T size={14.5} style={{ flexShrink: 1 }}>{label}</T>
+      <T size={14.5} weight="bold">{value}</T>
+    </View>
+  );
+}
 
 export const inputStyle = (c: ReturnType<typeof useColors>) => ({
   minHeight: 50, borderRadius: radius.s, borderWidth: 1, borderColor: c.line, backgroundColor: c.card,

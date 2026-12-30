@@ -5,7 +5,7 @@ import { TabBar } from '../../components/TabBar';
 export default function TabsLayout() {
   return (
     <Tabs screenOptions={{ headerShown: false }} tabBar={({ state }) => <TabBar state={state} />}>
-      {['index', 'company', 'ai', 'learn', 'mine', 'compare'].map((name) => (
+      {['index', 'mine', 'ai', 'learn', 'tools', 'company', 'compare', 'screener', 'compound', 'sizer'].map((name) => (
         <Tabs.Screen key={name} name={name} />
       ))}
     </Tabs>

@@ -5,7 +5,7 @@ import { TextInput, View } from 'react-native';
 import { CompanyScreen } from '../../components/CompanyScreen';
 import { Press } from '../../components/Press';
 import { T } from '../../components/T';
-import { Button, Card, inputStyle, Screen, Section } from '../../components/ui';
+import { BackHeader, Button, Card, inputStyle, Screen, Section } from '../../components/ui';
 import { API_URL } from '../../data/config';
 import { searchDirectory } from '../../data/directory';
 import { ltr } from '../../logic/format';
@@ -24,6 +24,7 @@ function Search() {
   const open = (t: string) => router.setParams({ t });
   return (
     <Screen>
+      <BackHeader to="/tools" label="לכלים" />
       <Section eyebrow="Companies" title="איזו חברה נבין היום?">
         <TextInput value={q} onChangeText={setQ} placeholder="חפש לפי שם או סימול" placeholderTextColor={c.mut}
           autoCorrect={false} autoCapitalize="characters" accessibilityLabel="חיפוש חברה" style={inputStyle(c)} />

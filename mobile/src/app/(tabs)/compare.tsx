@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { T } from '../../components/T';
-import { Card, Chip, Screen, Section } from '../../components/ui';
+import { BackHeader, Card, Chip, Screen, Section } from '../../components/ui';
 import { DIRECTORY, directoryEntry } from '../../data/directory';
 import { SAVED } from '../../data/saved';
 import { hebrewDate, ltr } from '../../logic/format';
@@ -32,6 +32,7 @@ export default function Compare() {
 
   return (
     <Screen>
+      <BackHeader to="/tools" label="לכלים" />
       <Section eyebrow="Compare" title="שתי חברות, זו לצד זו">
         {picker(0)}
         {picker(1)}

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { TextInput, View } from 'react-native';
 import Svg, { Line, Path } from 'react-native-svg';
 
+import { Candles } from '../../components/Candles';
 import { Press } from '../../components/Press';
 import { T } from '../../components/T';
 import { GLOSSARY, TermSheet } from '../../components/TermSheet';
@@ -20,6 +21,7 @@ export default function Learn() {
   return (
     <>
       <Screen>
+        <Candles onTerm={setOpen} />
         <Lesson onTerm={setOpen} />
         <Section eyebrow="Glossary" title="מילון המושגים">
           <TextInput value={q} onChangeText={setQ} placeholder="חפש בעברית או באנגלית" placeholderTextColor={c.mut}
@@ -77,7 +79,7 @@ function Lesson({ onTerm }: { onTerm: (id: string) => void }) {
   );
 
   return (
-    <Section eyebrow="Lesson 01" title="ממוצע נע ו-RSI, ביד">
+    <Section eyebrow="Lesson 02" title="ממוצע נע ו-RSI, ביד">
       <Card style={{ gap: 10 }}>
         <Tag label="מחירים מומצאים לשיעור" />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
