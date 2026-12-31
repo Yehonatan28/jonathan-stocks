@@ -42,8 +42,7 @@ export default function Guide() {
       <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}
         contentContainerStyle={{ paddingBottom: 12 }}>
         <Hero>
-          <T size={13} color="#ffffffb3">AI Guide</T>
-          <T size={28} weight="head" color="#fff" accessibilityRole="header">שאל אותי על כל מספר</T>
+          <T size={28} weight="head" color="#fff" accessibilityRole="header">המדריך החכם</T>
           <T size={14.5} color="#ffffffd9">אני מסביר מושגים ודוחות, עם מקור לכל תשובה. אני לא ממליץ מה לקנות.</T>
         </Hero>
         <View style={{ width: '100%', maxWidth: 640, alignSelf: 'center', padding: 16, gap: 10 }}>

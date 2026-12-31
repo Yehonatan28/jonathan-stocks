@@ -6,14 +6,14 @@ import { ltr } from '../logic/format';
 import { LESSON_CANDLES } from '../logic/indicators';
 import { useColors } from '../theme';
 import { T } from './T';
-import { Card, Chip, Section, Tag } from './ui';
+import { Tag } from './ui';
 
 const SHOWN = LESSON_CANDLES.slice(-30);
 const W = 300;
 const H = 150;
 
 /** Touch a candle and read what it says. */
-export function Candles({ onTerm }: { onTerm: (id: string) => void }) {
+export function Candles() {
   const c = useColors();
   const [i, setI] = useState(SHOWN.length - 1);
   const top = Math.max(...SHOWN.map((k) => k.high));
@@ -27,8 +27,7 @@ export function Candles({ onTerm }: { onTerm: (id: string) => void }) {
   const average = SHOWN.reduce((s, x) => s + x.volume, 0) / SHOWN.length;
 
   return (
-    <Section eyebrow="Lesson 01" title="איך קוראים נר">
-      <Card style={{ gap: 10 }}>
+    <View style={{ gap: 10 }}>
         <Tag label="מחירים מומצאים לשיעור" />
         <T size={14} color={c.mut}>גע בנר כדי לפרק אותו.</T>
         <View style={{ direction: 'ltr' }}>
@@ -68,12 +67,6 @@ export function Candles({ onTerm }: { onTerm: (id: string) => void }) {
           יום {i + 1}: {up ? 'נר ירוק, כלומר הסגירה גבוהה מהפתיחה.' : 'נר אדום, כלומר הסגירה נמוכה מהפתיחה.'} הגוף מראה את הדרך מהפתיחה לסגירה, והקווים הדקים את הקצוות של היום.
           {' '}הנפח {k.volume > average ? 'גבוה מהממוצע' : 'נמוך מהממוצע'} בחודש הזה. נר אחד לא אומר מה יקרה מחר.
         </T>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-          <Chip label="מה זה נפח?" onPress={() => onTerm('volume')} />
-          <Chip label="מה זה מגמה?" onPress={() => onTerm('trend')} />
-          <Chip label="תמיכה והתנגדות" onPress={() => onTerm('support')} />
-        </View>
-      </Card>
-    </Section>
+    </View>
   );
 }

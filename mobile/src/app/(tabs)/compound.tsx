@@ -21,7 +21,7 @@ export default function Compound() {
   return (
     <Screen>
       <BackHeader to="/tools" label="לכלים" />
-      <Section eyebrow="Compound interest" title="ריבית דריבית">
+      <Section title="ריבית דריבית">
         <Card style={{ gap: 12 }}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
             {field('start', 'סכום התחלתי ($)')}

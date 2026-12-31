@@ -16,7 +16,7 @@ import { MetricRow } from './MetricRow';
 import { Press } from './Press';
 import { Loading, Message } from './ScreenState';
 import { T } from './T';
-import { Button, Card, Hero, Icon, ICONS, Screen, Section } from './ui';
+import { Button, Card, Hero, Icon, ICONS, Screen, Section, Segmented } from './ui';
 
 type State = { status: 'loading' | 'error' | 'empty' } | { status: 'ready'; company: Company };
 
@@ -58,6 +58,7 @@ function Ready({ company, saved }: { company: Company; saved: boolean }) {
   const [term, setTerm] = useState<string | null>(null);
   const [deep, setDeep] = useState(false);
   const [price, setPrice] = useState(200);
+  const [group, setGroup] = useState('0');
   const [seen, setSeen] = useStored<string[]>(`seen.${company.ticker}`, []);
   const [watch, setWatch] = useStored<string[]>('watch', ['AAPL', 'MSFT', 'KO']);
 
@@ -78,13 +79,13 @@ function Ready({ company, saved }: { company: Company; saved: boolean }) {
   const source = (
     <View>
       <T size={13.5} color={c.mut}>
-        מקור: הדוח השנתי ({ltr('10-K')}) של {name} ל-{ltr('SEC')}
+        מקור: הדוח השנתי של {name} לרשות ניירות הערך של ארצות הברית
         {company.filing ? `, הוגש ב-${hebrewDate(company.filing.filed)}` : ''}. האחוזים והיחסים חושבו מתוכו.
         {saved ? ` הנתונים נשמרו באפליקציה ב-${hebrewDate(company.retrieved)}.` : ''}
       </T>
       {link ? (
         <Press accessibilityRole="link" onPress={() => Linking.openURL(link)} style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}>
-          <T size={14.5} weight="semi" color={c.act} style={{ textDecorationLine: 'underline' }}>פתח את הדוח באתר {ltr('SEC')}</T>
+          <T size={14.5} weight="semi" color={c.act} style={{ textDecorationLine: 'underline' }}>פתח את הדוח המקורי</T>
         </Press>
       ) : null}
     </View>
@@ -132,7 +133,7 @@ function Ready({ company, saved }: { company: Company; saved: boolean }) {
             <T weight="semi">ייתכן שהנתונים ישנים: כנראה כבר פורסם דוח שנתי חדש יותר.</T>
           </Card>
         )}
-        <Section eyebrow="Out of $100" title="מכל 100 דולר שנכנסו, כמה נשאר?">
+        <Section title="מכל 100 דולר שנכנסו, כמה נשאר?">
           <Card>
             {flow ? (
               <>
@@ -154,17 +155,17 @@ function Ready({ company, saved }: { company: Company; saved: boolean }) {
           <T size={13.5} color={c.mut}>פתחת {seen.length} מתוך {ORDER.length}</T>
         </View>
 
-        {content.groups.map((g, i) => (
-          <Section key={g} eyebrow={['Income', 'Per share', 'Strength'][i]} title={g}>
-            <Card style={{ paddingVertical: 2 }}>
-              {items.filter((it) => it.group === i).map((it, n) => (
-                <MetricRow key={it.id} item={it} first={n === 0} seen={seen.includes(it.id)} onPress={() => pick(it.id)} />
-              ))}
-            </Card>
-          </Section>
-        ))}
+        <Section title="עשרת המספרים">
+          <Segmented options={[['0', 'רווחים'], ['1', 'למניה'], ['2', 'חוסן']]} value={group} onChange={setGroup} />
+          <Card style={{ paddingVertical: 2 }}>
+            <T size={13.5} color={c.mut} style={{ paddingTop: 10 }}>{content.groups[Number(group)]}. לחץ על מספר להסבר.</T>
+            {items.filter((it) => it.group === Number(group)).map((it, n) => (
+              <MetricRow key={it.id} item={it} first={n === 0} seen={seen.includes(it.id)} onPress={() => pick(it.id)} />
+            ))}
+          </Card>
+        </Section>
 
-        <Button label="יש לך שאלה? שאל את ה-AI" onPress={() => router.navigate(`/ai?about=${company.ticker}`)} />
+        <Button label="יש לך שאלה? שאל את המדריך" onPress={() => router.navigate(`/ai?about=${company.ticker}`)} />
         <View>
           {source}
           <T size={13.5} color={c.mut}>

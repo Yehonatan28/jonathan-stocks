@@ -19,7 +19,7 @@ export default function Mine() {
   const { view = 'portfolio' } = useLocalSearchParams<{ view?: string }>();
   return (
     <Screen>
-      <Section eyebrow="My money" title="ההון שלי">
+      <Section title="ההון שלי">
         <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
           {VIEWS.map(([id, label]) => <Chip key={id} label={label} on={view === id} onPress={() => router.setParams({ view: id })} />)}
         </View>

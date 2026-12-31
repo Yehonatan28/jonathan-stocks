@@ -31,7 +31,7 @@ export default function Screener() {
   return (
     <Screen>
       <BackHeader to="/tools" label="לכלים" />
-      <Section eyebrow="Sort" title="מיון 20 החברות">
+      <Section title="מיון 20 החברות">
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
           {FIELDS.map((f) => <Chip key={f.key} label={f.label} on={f.key === field.key} onPress={() => setField(f)} />)}
         </ScrollView>

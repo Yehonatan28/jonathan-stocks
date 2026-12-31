@@ -7,6 +7,8 @@ import { buildFlow, buildItems } from '../src/logic/numbers';
 import { parse } from '../src/logic/richtext';
 import { positionSize } from '../src/logic/position';
 import { compound } from '../src/logic/compound';
+import content from '../content/concepts.he.json';
+import { LESSONS } from '../src/data/lessons';
 import { PAPER, totals, trade, type Portfolio } from '../src/logic/portfolio';
 
 const bare = (s: string) => s.replace(/[\u2066\u2069]/g, '');
@@ -93,4 +95,16 @@ test('compound interest', () => {
   expect(compound(0, 100, 12, 1)!.value).toBeCloseTo(1268.25, 2);
   expect(compound(1000, 0, 5, 0)).toBeNull();
   expect(compound(NaN, 0, 5, 3)).toBeNull();
+});
+
+test('every lesson is complete: unique, answerable, and its terms exist', () => {
+  const known = { ...content.terms, ...content.concepts } as Record<string, unknown>;
+  expect(new Set(LESSONS.map((l) => l.id)).size).toBe(LESSONS.length);
+  for (const l of LESSONS) {
+    expect(l.steps.some((s) => s.quiz)).toBe(true);
+    for (const s of l.steps) {
+      if (s.quiz) expect(s.quiz.answer).toBeLessThan(s.quiz.options.length);
+      for (const t of s.terms ?? []) expect(known[t]).toBeTruthy();
+    }
+  }
 });

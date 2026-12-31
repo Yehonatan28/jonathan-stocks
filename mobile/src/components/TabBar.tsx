@@ -24,6 +24,7 @@ export function TabBar({ state }: Props) {
   const c = useColors();
   const insets = useSafeAreaInsets();
   const current = state.routes[state.index]?.name;
+  if (current === 'lesson') return null; // a lesson has the whole screen
   const active = UNDER_TOOLS.includes(current) ? 'tools' : current;
   return (
     <View style={[s.bar, { backgroundColor: c.card, borderColor: c.line, bottom: 10 + insets.bottom }]} accessibilityRole="tablist">

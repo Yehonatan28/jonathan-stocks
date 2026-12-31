@@ -15,7 +15,7 @@ export default function Sizer() {
   return (
     <Screen>
       <BackHeader to="/tools" label="לכלים" />
-      <Section eyebrow="Position size" title="כמה מניות מתאימות לסיכון שלי?">
+      <Section title="כמה מניות מתאימות לסיכון שלי?">
         <Card style={{ gap: 12 }}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
             {field('account', 'גודל החשבון ($)')}

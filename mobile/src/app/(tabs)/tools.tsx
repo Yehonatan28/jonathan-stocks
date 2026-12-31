@@ -8,14 +8,14 @@ import { useColors } from '../../theme';
 
 const GROUPS = [
   {
-    eyebrow: 'Research', title: 'מחקר', tools: [
+    title: 'מחקר', tools: [
       { to: '/company', he: 'חברה', text: 'דוח, מוסבר', icon: ICONS.company },
       { to: '/compare', he: 'השוואה', text: 'שתיים זו לצד זו', icon: ICONS.compare },
       { to: '/screener', he: 'מיון חברות', text: 'לפי נתון מהדוח', icon: ICONS.filter },
     ],
   },
   {
-    eyebrow: 'Calculators', title: 'מחשבונים', tools: [
+    title: 'מחשבונים', tools: [
       { to: '/compound', he: 'ריבית דריבית', text: 'חיסכון לאורך זמן', icon: ICONS.grow },
       { to: '/sizer', he: 'גודל פוזיציה', text: 'כמה מניות לסיכון', icon: ICONS.calc },
       { to: '/mine?view=paper', he: 'תיק דמה', text: 'לתרגל בלי כסף', icon: ICONS.wallet },
@@ -28,7 +28,7 @@ export default function Tools() {
   return (
     <Screen>
       {GROUPS.map((g) => (
-        <Section key={g.title} eyebrow={g.eyebrow} title={g.title}>
+        <Section key={g.title} title={g.title}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
             {g.tools.map((t) => (
               <Press key={t.he} onPress={() => router.navigate(t.to)} testID={`tool-${t.he}`}

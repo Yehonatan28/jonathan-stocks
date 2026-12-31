@@ -25,7 +25,7 @@ function Search() {
   return (
     <Screen>
       <BackHeader to="/tools" label="לכלים" />
-      <Section eyebrow="Companies" title="איזו חברה נבין היום?">
+      <Section title="איזו חברה נבין היום?">
         <TextInput value={q} onChangeText={setQ} placeholder="חפש לפי שם או סימול" placeholderTextColor={c.mut}
           autoCorrect={false} autoCapitalize="characters" accessibilityLabel="חיפוש חברה" style={inputStyle(c)} />
         {found.length ? (

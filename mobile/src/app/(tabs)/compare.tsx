@@ -33,7 +33,7 @@ export default function Compare() {
   return (
     <Screen>
       <BackHeader to="/tools" label="לכלים" />
-      <Section eyebrow="Compare" title="שתי חברות, זו לצד זו">
+      <Section title="שתי חברות, זו לצד זו">
         {picker(0)}
         {picker(1)}
         <Card>

@@ -42,18 +42,29 @@ export function Card({ children, style }: { children: ReactNode; style?: StylePr
 }
 
 /** A small English label with a square, and the Hebrew heading under it. */
-export function Section({ eyebrow, title, children }: { eyebrow: string; title: string; children: ReactNode }) {
-  const c = useColors();
+export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <View style={{ gap: 12 }}>
-      <View>
-        <View style={s.eyebrow}>
-          <View style={{ width: 7, height: 7, backgroundColor: c.act }} />
-          <T size={11.5} weight="semi" color={c.mut} style={{ letterSpacing: 1.5 }}>{eyebrow.toUpperCase()}</T>
-        </View>
-        <T size={23} weight="head" accessibilityRole="header">{title}</T>
-      </View>
+      <T size={21} weight="head" accessibilityRole="header">{title}</T>
       {children}
+    </View>
+  );
+}
+
+/** A few views of one subject, one at a time. */
+export function Segmented({ options, value, onChange }: { options: [string, string][]; value: string; onChange: (id: string) => void }) {
+  const c = useColors();
+  return (
+    <View style={{ flexDirection: 'row', padding: 4, gap: 4, borderRadius: 16, backgroundColor: c.soft }} accessibilityRole="tablist">
+      {options.map(([id, label]) => {
+        const on = id === value;
+        return (
+          <Press key={id} onPress={() => onChange(id)} testID={`seg-${id}`} accessibilityRole="tab" accessibilityState={{ selected: on }}
+            style={{ flex: 1, minHeight: 44, borderRadius: 12, justifyContent: 'center', paddingHorizontal: 6, backgroundColor: on ? c.card : 'transparent' }}>
+            <T size={14.5} weight={on ? 'bold' : 'regular'} color={on ? c.ink : c.mut} center>{label}</T>
+          </Press>
+        );
+      })}
     </View>
   );
 }
@@ -155,7 +166,6 @@ const s = StyleSheet.create({
   wrap: { width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: 16 },
   hero: { borderBottomStartRadius: radius.l, borderBottomEndRadius: radius.l, overflow: 'hidden' },
   card: { borderRadius: radius.m, padding: 16, shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 1 },
-  eyebrow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   button: { minHeight: 48, borderRadius: radius.s, paddingHorizontal: 18, justifyContent: 'center' },
   chip: { minHeight: 44, borderRadius: 22, paddingHorizontal: 16, justifyContent: 'center', borderWidth: 1 },
 });
