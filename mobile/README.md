@@ -39,6 +39,20 @@ EXPO_PUBLIC_API_URL=http://192.168.1.20:5000 npx expo start
 
 ב-Windows PowerShell קודם `$env:EXPO_PUBLIC_API_URL="http://192.168.1.20:5000"` ואז `npx expo start`.
 
+## המדריך החכם (AI)
+- **בתצוגה המקדימה ב-claude.ai:** שואלים את Claude מתוך הדף, על חשבון המכסה של מי שפתח אותו. אין שרת ואין מפתח.
+- **באפליקציה:** שרת קטן ונפרד, `mobile_server.py`, שאין בו שום דבר מהאתר. עדיין לא פרוס.
+
+פריסה ב-Render (רק אחרי החלטה):
+1. יוצרים מפתח ב-Google AI Studio. בשכבה החינמית Google רשאית להשתמש בשאלות ובתשובות לשיפור המוצרים שלה.
+2. ב-Render: New > Blueprint, בוחרים את המאגר, ענף `mobile-app`, ובשדה Blueprint path כותבים `render.mobile.yaml`.
+3. ממלאים `GEMINI_API_KEY` ו-`SEC_CONTACT` (אימייל) בטופס של Render. לא בקוד.
+4. בודקים ש-`https://<הכתובת>/health` מחזיר `"ai": true`.
+5. בונים את האפליקציה עם `EXPO_PUBLIC_API_URL=https://<הכתובת>`.
+
+בשכבה החינמית השרת נרדם אחרי 15 דקות בלי פניות, והשאלה הראשונה אחר כך לוקחת כדקה.
+יש הגבלה של 10 שאלות בעשר דקות לכתובת, ו-200 ביום לכל השרת (`AI_DAILY_LIMIT`).
+
 ## איפה עורכים
 - ההסברים והמילון: `content/concepts.he.json`
 - עיצוב (צבעים ופונטים): `src/theme.ts`

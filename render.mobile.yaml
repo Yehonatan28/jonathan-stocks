@@ -1,0 +1,19 @@
+# A separate service for the mobile app's AI guide. The website's render.yaml is not used by it.
+# Render dashboard: New > Blueprint > this repository, branch mobile-app, Blueprint path render.mobile.yaml.
+# Render asks for the two secret values; they are never written in the repository.
+services:
+  - type: web
+    name: bein-hamisparim-api
+    runtime: python
+    plan: free
+    branch: mobile-app
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn mobile_server:app --workers 1 --threads 4 --timeout 60 --bind 0.0.0.0:$PORT
+    healthCheckPath: /health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: SEC_CONTACT
+        sync: false
+      - key: PYTHON_VERSION
+        value: "3.12"

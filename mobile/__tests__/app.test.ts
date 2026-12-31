@@ -7,6 +7,7 @@ import { buildFlow, buildItems } from '../src/logic/numbers';
 import { parse } from '../src/logic/richtext';
 import { positionSize } from '../src/logic/position';
 import { compound } from '../src/logic/compound';
+import { aiTurns, unverified } from '../src/logic/aiPrompt';
 import content from '../content/concepts.he.json';
 import { LESSONS } from '../src/data/lessons';
 import { PAPER, totals, trade, type Portfolio } from '../src/logic/portfolio';
@@ -107,4 +108,21 @@ test('every lesson is complete: unique, answerable, and its terms exist', () => 
       for (const t of s.terms ?? []) expect(known[t]).toBeTruthy();
     }
   }
+});
+
+test('the model gets the rules, the filed figures and the last company, and no price', () => {
+  const first = aiTurns('מה ההכנסות של אפל?', []);
+  expect(first.context).toContain('478.8');
+  expect(first.context).not.toContain('מכפיל רווח:');
+  expect(first.sources[0]).toContain('AAPL');
+  const next = aiTurns('ומה עם התזרים?', [{ role: 'user', content: 'מה ההכנסות של אפל?' }, { role: 'assistant', content: 'x' }]);
+  expect(next.context).toContain('(AAPL)');
+  expect(next.turns[0].content).toContain('אסור להמליץ');
+  expect(next.turns).toHaveLength(4);
+});
+
+test('a number the data does not hold is flagged', () => {
+  const sent = 'הכנסות: 478.8 מיליארד $ שולי רווח: 48.8%';
+  expect(unverified('ההכנסות 478.8 מיליארד, כ-49 מתוך 100, בשנת 2026', sent)).toEqual([]);
+  expect(unverified('ההכנסות 512 מיליארד', sent)).toEqual(['512']);
 });

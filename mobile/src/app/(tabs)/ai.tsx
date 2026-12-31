@@ -1,13 +1,12 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, TextInput, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Press } from '../../components/Press';
 import { T } from '../../components/T';
 import { Chip, Hero, Icon, ICONS, inputStyle, TAB_SPACE } from '../../components/ui';
-import { ask, type Answer } from '../../data/assistant';
-import { API_URL } from '../../data/config';
+import { ask, engine, type Answer, type Engine } from '../../data/assistant';
 import { directoryEntry } from '../../data/directory';
 import { useColors } from '../../theme';
 
@@ -21,6 +20,10 @@ export default function Guide() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
+  const [partial, setPartial] = useState('');
+  const [by, setBy] = useState<Engine | null>(null);
+  const stop = useRef<AbortController | null>(null);
+  useEffect(() => { engine().then(setBy); }, []);
   const scroll = useRef<ScrollViewInstance>(null);
 
   const send = async (question: string) => {
@@ -28,9 +31,12 @@ export default function Guide() {
     if (q.length < 3 || busy) return;
     setText('');
     setBusy(true);
+    const history = messages.map((m) => ({ role: m.mine ? 'user' as const : 'assistant' as const, content: m.text }));
     setMessages((m) => [...m, { mine: true, text: q }]);
-    const a = await ask(q);
+    stop.current = new AbortController();
+    const a = await ask(q, { history, signal: stop.current.signal, onText: setPartial });
     setMessages((m) => [...m, { mine: false, ...a }]);
+    setPartial('');
     setBusy(false);
   };
 
@@ -47,8 +53,9 @@ export default function Guide() {
         </Hero>
         <View style={{ width: '100%', maxWidth: 640, alignSelf: 'center', padding: 16, gap: 10 }}>
           <T size={12.5} color={c.mut}>
-            {API_URL ? 'השאלה שלך נשלחת לשרת ול-Google Gemini. אל תכתוב בה פרטים אישיים.'
-              : 'כרגע בלי שרת: התשובות נבנות בטלפון מהמילון ומהדוחות, בלי AI. שום דבר לא נשלח החוצה.'}
+            {by === 'claude' ? 'אפשר לשאול בחופשיות. השאלה נשלחת ל-Claude ומשתמשת במכסה של חשבון ה-Claude שלך. אל תכתוב בה פרטים אישיים.'
+              : by === 'server' ? 'השאלה שלך נשלחת לשרת ול-Google Gemini. אל תכתוב בה פרטים אישיים.'
+                : by === 'local' ? 'כרגע בלי שרת: התשובות נבנות בטלפון מהמילון ומהדוחות, בלי AI. שום דבר לא נשלח החוצה.' : ' '}
           </T>
           {messages.map((m, i) => (m.mine ? (
             <View key={i} style={{ alignSelf: 'flex-start', maxWidth: '85%', backgroundColor: c.btn, borderRadius: 18, borderTopStartRadius: 4, padding: 12 }}>
@@ -59,12 +66,18 @@ export default function Guide() {
               <T>{m.text}</T>
               {m.note ? <T size={13} color={c.mut}>{m.note}</T> : null}
               <T size={12} color={c.mut}>
-                {m.by === 'ai' ? 'AI · Google Gemini · ייתכנו טעויות' : 'מהמילון ומהדוחות'}
+                {m.by === 'claude' ? 'AI · Claude · ייתכנו טעויות' : m.by === 'ai' ? 'AI · Google Gemini · ייתכנו טעויות' : 'מהמילון ומהדוחות'}
                 {m.sources.length ? ` · מקור: ${m.sources.join(', ')}` : ''}
               </T>
             </View>
           )))}
-          {busy && <ActivityIndicator color={c.act} />}
+          {busy && (
+            <View style={{ alignSelf: 'flex-end', maxWidth: '92%', backgroundColor: c.card, borderRadius: 18, borderTopEndRadius: 4, padding: 14, gap: 8 }}
+              accessibilityLiveRegion="polite">
+              {partial ? <T>{partial}</T> : <ActivityIndicator color={c.act} />}
+              {by !== 'local' && <Chip label="עצור" onPress={() => stop.current?.abort()} />}
+            </View>
+          )}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
             {suggestions.map((s) => <Chip key={s} label={s} onPress={() => send(s)} />)}
           </View>

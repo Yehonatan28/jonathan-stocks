@@ -19,12 +19,15 @@ type Entry = { he: string; en: string; s: string; x?: string };
 const GLOSSARY = Object.entries({ ...content.terms, ...content.concepts } as unknown as Record<string, Entry>);
 const plain = (s: string) => parse(s).map((p) => p.text).join('');
 
-export function findCompany(q: string): string | undefined {
+export function findCompanies(q: string): string[] {
   const words = q.split(/[^A-Za-z\u0590-\u05FF']+/);
-  return DIRECTORY.find((d) =>
+  const low = q.toLowerCase();
+  return DIRECTORY.filter((d) =>
     words.includes(d.ticker) && d.ticker.length > 1
-    || q.toLowerCase().includes(d.name.toLowerCase().split(' ')[0]) || q.includes(d.he))?.ticker;
+    || low.includes(d.name.toLowerCase().split(' ')[0]) || q.includes(d.he)).map((d) => d.ticker);
 }
+
+export const findCompany = (q: string): string | undefined => findCompanies(q)[0];
 
 export const isAdviceQuestion = (q: string) => ADVICE.test(q);
 
